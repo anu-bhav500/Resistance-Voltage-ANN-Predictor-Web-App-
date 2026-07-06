@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RGB-V Predictor · ANN Inference Module</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- ===================== PCB CIRCUIT BACKGROUND ===================== -->
+<!-- Purely decorative. Traces + animated "signal" dots via native SVG animateMotion. -->
+<svg class="circuit-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="boardGlow" cx="50%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#173b28"/>
+      <stop offset="100%" stop-color="#0a1a13"/>
+    </radialGradient>
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#boardGlow)"/>
+
+  <!-- dot grid (via-hole field) -->
+  <g class="via-grid" fill="#c9975c" opacity="0.10">
+    <!-- generated grid -->
+  </g>
+
+  <!-- trace paths -->
+  <g class="traces" fill="none" stroke="#c9975c" stroke-width="2" opacity="0.35">
+    <path id="trace1" d="M -50 120 H 300 V 260 H 620 V 90 H 980 V 300 H 1360 V 140 H 1700"/>
+    <path id="trace2" d="M -50 460 H 220 V 620 H 540 V 500 H 860 V 700 H 1220 V 520 H 1700"/>
+    <path id="trace3" d="M -50 780 H 380 V 660 H 760 V 800 H 1120 V 640 H 1700"/>
+    <path id="trace4" d="M 120 -50 V 200 H 420 V 500"/>
+    <path id="trace5" d="M 1480 -50 V 180 H 1180 V 420"/>
+  </g>
+
+  <!-- via holes at bends -->
+  <g class="vias" fill="#e0b378" opacity="0.5">
+    <circle cx="300" cy="120" r="4"/>
+    <circle cx="300" cy="260" r="4"/>
+    <circle cx="620" cy="260" r="4"/>
+    <circle cx="620" cy="90" r="4"/>
+    <circle cx="980" cy="90" r="4"/>
+    <circle cx="980" cy="300" r="4"/>
+    <circle cx="1360" cy="300" r="4"/>
+    <circle cx="220" cy="460" r="4"/>
+    <circle cx="220" cy="620" r="4"/>
+    <circle cx="540" cy="620" r="4"/>
+    <circle cx="540" cy="500" r="4"/>
+    <circle cx="860" cy="500" r="4"/>
+    <circle cx="860" cy="700" r="4"/>
+    <circle cx="1220" cy="700" r="4"/>
+  </g>
+
+  <!-- IC chip footprints -->
+  <g class="ic-footprint" opacity="0.3">
+    <rect x="660" y="150" width="120" height="70" rx="4" fill="none" stroke="#c9975c" stroke-width="2"/>
+    <rect x="1020" y="540" width="100" height="60" rx="4" fill="none" stroke="#c9975c" stroke-width="2"/>
+  </g>
+
+  <!-- animated signal pulses traveling along the traces (native SVG, no JS needed) -->
+  <circle r="5" fill="#7CFFCB" filter="url(#softGlow)">
+    <animateMotion dur="6s" repeatCount="indefinite" rotate="auto">
+      <mpath href="#trace1"/>
+    </animateMotion>
+  </circle>
+  <circle r="4.5" fill="#7ecbff" filter="url(#softGlow)">
+    <animateMotion dur="8s" repeatCount="indefinite" begin="1.2s">
+      <mpath href="#trace2"/>
+    </animateMotion>
+  </circle>
+  <circle r="4" fill="#ff9d7c" filter="url(#softGlow)">
+    <animateMotion dur="7s" repeatCount="indefinite" begin="2.4s">
+      <mpath href="#trace3"/>
+    </animateMotion>
+  </circle>
+  <circle r="4" fill="#e0b378" filter="url(#softGlow)">
+    <animateMotion dur="5s" repeatCount="indefinite" begin="0.6s">
+      <mpath href="#trace4"/>
+    </animateMotion>
+  </circle>
+  <circle r="4" fill="#7CFFCB" filter="url(#softGlow)">
+    <animateMotion dur="6.5s" repeatCount="indefinite" begin="1.8s">
+      <mpath href="#trace5"/>
+    </animateMotion>
+  </circle>
+</svg>
+<!-- =================== END PCB CIRCUIT BACKGROUND =================== -->
+
+<div class="board">
+
+  <header class="board-header">
+    <div class="header-top">
+      <span class="status-led" aria-hidden="true"></span>
+      <span class="eyebrow">ECE FINAL YEAR PROJECT &nbsp;·&nbsp; ANN INFERENCE MODULE</span>
+    </div>
+
+    <!-- ======================================================= -->
+    <!--  EDIT THE PROJECT TITLE BELOW — this is the only line   -->
+    <!--  you need to change when your project guide gives you   -->
+    <!--  the new name.                                          -->
+    <!-- ======================================================= -->
+    <h1 id="project-title">ANN-Based Input Voltage Predictor for a Given Target Resistance of a POVR</h1>
+
+    <p class="subtitle">Neural network inference &nbsp;·&nbsp; input <b>R (kΩ)</b> &nbsp;&rarr;&nbsp; predicted <b>V<sub>R</sub>, V<sub>G</sub>, V<sub>B</sub></b></p>
+  </header>
+
+  <section class="panel input-panel">
+    <div class="panel-label">
+      <span class="panel-index">IN</span>
+      <span>Test Point — Resistance Input</span>
+    </div>
+
+    <label for="resistance-input">Enter resistance value(s) in kΩ</label>
+    <p class="hint">Single value (e.g. <code>10</code>) or comma-separated list (e.g. <code>0.5, 2, 10, 100</code>)</p>
+
+    <div class="input-row">
+      <div class="input-wrap">
+        <span class="unit-tag">kΩ</span>
+        <input type="text" id="resistance-input" placeholder="e.g. 10, 50, 100" autocomplete="off" />
+      </div>
+      <button id="predict-btn">
+        <span>Run Inference</span>
+      </button>
+    </div>
+    <div id="error-msg" class="error"></div>
+  </section>
+
+  <section class="panel results-panel" id="results-card" style="display:none;">
+    <div class="panel-label">
+      <span class="panel-index">OUT</span>
+      <span>Readout — Predicted Voltages</span>
+    </div>
+
+    <div class="scope-grid" id="scope-grid"><!-- LED-style digit readouts injected here --></div>
+
+    <table id="results-table">
+      <thead>
+        <tr>
+          <th>R (kΩ)</th>
+          <th><span class="dot dot-r"></span>V<sub>R</sub> (V)</th>
+          <th><span class="dot dot-g"></span>V<sub>G</sub> (V)</th>
+          <th><span class="dot dot-b"></span>V<sub>B</sub> (V)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="panel history-panel" id="history-card" style="display:none;">
+    <div class="panel-label">
+      <span class="panel-index">LOG</span>
+      <span>Prediction History</span>
+      <button id="clear-history-btn" class="clear-btn">Clear</button>
+    </div>
+
+    <table id="history-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>R (kΩ)</th>
+          <th><span class="dot dot-r"></span>V<sub>R</sub></th>
+          <th><span class="dot dot-g"></span>V<sub>G</sub></th>
+          <th><span class="dot dot-b"></span>V<sub>B</sub></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p class="hint history-note">Saved in this browser only — clearing browser data or using a different device/browser won't show this history.</p>
+  </section>
+
+  <footer class="board-footer">
+    <span>MODEL: KERAS-ANN &nbsp;·&nbsp; ARCH: 1-64-128-128-64-32-3 &nbsp;·&nbsp; SERVED VIA FLASK</span>
+  </footer>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

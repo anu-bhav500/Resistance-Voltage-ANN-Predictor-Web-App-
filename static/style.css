@@ -1,0 +1,408 @@
+:root {
+  --pcb-bg: #0a1a13;
+  --pcb-panel: rgba(16, 38, 27, 0.82);
+  --pcb-panel-border: rgba(201, 151, 92, 0.28);
+  --copper: #c9975c;
+  --copper-bright: #e0b378;
+  --silk: #eef6ef;
+  --silk-muted: #8fae9c;
+  --sig-r: #ff6b6b;
+  --sig-g: #4ade80;
+  --sig-b: #5eb1ff;
+  --led-on: #7CFFCB;
+  --error: #ff6b6b;
+  --radius: 10px;
+  --font-display: 'Chakra Petch', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--pcb-bg);
+  color: var(--silk);
+  font-family: var(--font-mono);
+}
+
+/* ---------------- circuit background ---------------- */
+.circuit-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---------------- layout ---------------- */
+.board {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 56px 20px 40px;
+}
+
+/* ---------------- header ---------------- */
+.board-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.status-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--led-on);
+  box-shadow: 0 0 6px 2px rgba(124, 255, 203, 0.7);
+  animation: led-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes led-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--copper-bright);
+  text-transform: uppercase;
+}
+
+.board-header h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.4rem;
+  letter-spacing: 0.01em;
+  margin: 0 0 10px;
+  color: var(--silk);
+  text-shadow: 0 0 24px rgba(124, 255, 203, 0.15);
+}
+
+.subtitle {
+  font-family: var(--font-mono);
+  color: var(--silk-muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.subtitle b {
+  color: var(--copper-bright);
+  font-weight: 600;
+}
+
+/* ---------------- panels ---------------- */
+.panel {
+  position: relative;
+  background: var(--pcb-panel);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--pcb-panel-border);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-bottom: 22px;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.2),
+    0 12px 32px rgba(0,0,0,0.35);
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: 10px; left: 10px;
+  width: 6px; height: 6px;
+  background: var(--copper);
+  border-radius: 50%;
+}
+
+.panel-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--silk-muted);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--pcb-panel-border);
+}
+
+.panel-index {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.72rem;
+  color: var(--pcb-bg);
+  background: var(--copper-bright);
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+
+label {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.92rem;
+  display: block;
+  margin-bottom: 6px;
+  color: var(--silk);
+}
+
+.hint {
+  color: var(--silk-muted);
+  font-size: 0.82rem;
+  margin-top: 0;
+  margin-bottom: 18px;
+}
+
+.hint code {
+  background: rgba(201, 151, 92, 0.14);
+  color: var(--copper-bright);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+/* ---------------- input ---------------- */
+.input-row {
+  display: flex;
+  gap: 12px;
+}
+
+.input-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: rgba(4, 14, 9, 0.6);
+  border: 1px solid var(--pcb-panel-border);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.input-wrap:focus-within {
+  border-color: var(--copper-bright);
+}
+
+.unit-tag {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--silk-muted);
+  padding: 0 12px;
+  border-right: 1px solid var(--pcb-panel-border);
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+#resistance-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 13px 14px;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--silk);
+}
+
+#resistance-input:focus {
+  outline: none;
+}
+
+#resistance-input::placeholder {
+  color: rgba(143, 174, 156, 0.5);
+}
+
+button#predict-btn {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  background: linear-gradient(135deg, var(--copper-bright), var(--copper));
+  color: #0a1a13;
+  border: none;
+  padding: 0 24px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+button#predict-btn:hover {
+  filter: brightness(1.08);
+}
+
+button#predict-btn:active {
+  transform: scale(0.98);
+}
+
+button#predict-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  color: var(--error);
+  margin-top: 12px;
+  font-size: 0.85rem;
+  min-height: 1.2em;
+}
+
+/* ---------------- oscilloscope readout ---------------- */
+.scope-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.scope-cell {
+  background: rgba(4, 14, 9, 0.65);
+  border: 1px solid var(--pcb-panel-border);
+  border-radius: 8px;
+  padding: 16px 12px;
+  text-align: center;
+}
+
+.scope-cell .ch-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.scope-cell .ch-value {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.scope-cell.r .ch-label { color: var(--sig-r); }
+.scope-cell.r .ch-value { color: var(--sig-r); text-shadow: 0 0 14px rgba(255,107,107,0.35); }
+.scope-cell.g .ch-label { color: var(--sig-g); }
+.scope-cell.g .ch-value { color: var(--sig-g); text-shadow: 0 0 14px rgba(74,222,128,0.35); }
+.scope-cell.b .ch-label { color: var(--sig-b); }
+.scope-cell.b .ch-value { color: var(--sig-b); text-shadow: 0 0 14px rgba(94,177,255,0.35); }
+
+/* ---------------- results table ---------------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+}
+
+th, td {
+  padding: 10px 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--pcb-panel-border);
+  font-size: 0.9rem;
+}
+
+th {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--silk-muted);
+  font-weight: 600;
+}
+
+.dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.dot-r { background: var(--sig-r); box-shadow: 0 0 5px var(--sig-r); }
+.dot-g { background: var(--sig-g); box-shadow: 0 0 5px var(--sig-g); }
+.dot-b { background: var(--sig-b); box-shadow: 0 0 5px var(--sig-b); }
+
+td:nth-child(2) { color: var(--sig-r); font-weight: 600; }
+td:nth-child(3) { color: var(--sig-g); font-weight: 600; }
+td:nth-child(4) { color: var(--sig-b); font-weight: 600; }
+
+tbody tr {
+  animation: row-in 0.25s ease both;
+}
+
+@keyframes row-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------------- history panel ---------------- */
+.history-panel .panel-label {
+  justify-content: space-between;
+}
+
+.clear-btn {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid var(--pcb-panel-border);
+  color: var(--silk-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.clear-btn:hover {
+  color: var(--sig-r);
+  border-color: var(--sig-r);
+}
+
+#history-table {
+  max-height: 320px;
+}
+
+.history-note {
+  margin-top: 12px;
+  margin-bottom: 0;
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+
+/* ---------------- footer ---------------- */
+.board-footer {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--silk-muted);
+  opacity: 0.75;
+  margin-top: 12px;
+}
+
+/* ---------------- responsive ---------------- */
+@media (max-width: 600px) {
+  .board { padding: 36px 14px 28px; }
+  .board-header h1 { font-size: 1.7rem; }
+  .input-row { flex-direction: column; }
+  button#predict-btn { padding: 13px; }
+  .scope-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------------- reduced motion ---------------- */
+@media (prefers-reduced-motion: reduce) {
+  .status-led { animation: none; }
+  .circuit-bg circle[filter] { display: none; }
+}
